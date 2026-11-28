@@ -18,6 +18,28 @@ from ..arabic_lab import diacritizer as dz
 from .tool_base import ToolDialog
 
 
+def read_text_file(path: str) -> str:
+    """The text of a .txt file (UTF-8 or Windows Arabic) or a Word .docx,
+    one paragraph per line."""
+    if path.lower().endswith(".docx"):
+        import re
+        import zipfile
+        from xml.sax.saxutils import unescape
+        with zipfile.ZipFile(path) as z:
+            xml = z.read("word/document.xml").decode("utf-8")
+        paras = []
+        for p in re.findall(r"<w:p[ >].*?</w:p>", xml, flags=re.S):
+            paras.append(unescape("".join(re.findall(r"<w:t(?: [^>]*)?>(.*?)</w:t>", p, flags=re.S))))
+        return "\n".join(paras)
+    raw = open(path, "rb").read()
+    for enc in ("utf-8-sig", "cp1256"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", "replace")
+
+
 class DiacritizerDialog(ToolDialog):
     TITLE = "المشكِّل الآلي"
     SIZE = (800, 600)
@@ -35,7 +57,8 @@ class DiacritizerDialog(ToolDialog):
         self.keep = self.add_choice("حركاتك المكتوبة", ["أبقِها ويكمل راوي الباقي", "شكِّل النصّ من جديد"], 0)
         self.source = self.add_entry("النصّ", multiline=True, height=140,
                                      value=target.GetStringSelection() or target.GetValue() if target else "")
-        self.add_buttons([("شكِّل", self._run), ("اقرأ النصّ المشكول", self._read)], close=False)
+        self.add_buttons([("شكِّل", self._run), ("اقرأ النصّ المشكول", self._read), ("افتح ملفًّا", self._open),
+                          ("احفظ النتيجة", self._save)], close=False)
         self.out = self.add_output("النصّ المشكول", height=160)
         f = self.out.GetFont()
         f.SetPointSize(f.GetPointSize() + 4)
@@ -83,6 +106,35 @@ class DiacritizerDialog(ToolDialog):
         self.out.SetValue(res)
         self.out.SetFocus()
         self._say("تمّ التشكيل. " + res[:300])
+
+    def _open(self):
+        with wx.FileDialog(self, "افتح ملفًّا نصّيًّا أو مستند وورد", wildcard="نصوص ومستندات (*.txt;*.docx)|*.txt;*.docx",
+                           style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as fd:
+            if fd.ShowModal() != wx.ID_OK:
+                return
+            path = fd.GetPath()
+        try:
+            text = read_text_file(path)
+        except Exception as e:
+            self._say(f"تعذّرت قراءة الملفّ: {e}")
+            return
+        self.source.SetValue(text)
+        self.source.SetFocus()
+        self._say(f"فُتح الملفّ، {len(text.split())} كلمة. اضغط شكِّل.")
+
+    def _save(self):
+        text = self.out.GetValue()
+        if not text:
+            self._say("شكِّل نصًّا أوّلًا.")
+            return
+        with wx.FileDialog(self, "احفظ النصّ المشكول", wildcard="ملفّ نصّي (*.txt)|*.txt",
+                           style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as fd:
+            if fd.ShowModal() != wx.ID_OK:
+                return
+            path = fd.GetPath()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        self._say("حُفظ الملفّ.")
 
     def _read(self):
         self._say(self.out.GetValue() or "شكِّل نصًّا أوّلًا.")

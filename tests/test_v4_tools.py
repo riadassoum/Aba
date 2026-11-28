@@ -169,3 +169,79 @@ def test_english_pron():
     for k, _ in [(k, 0) for _, k in ep.QUIZ_KINDS]:
         q = ep.make_question(k, r)
         assert q and q.answer in q.options
+
+
+def test_vectors_complex():
+    from abaAcademy.math_engine import vectors_complex as vc
+    assert vc.dot([1, 2, 3], [4, 5, 6]) == 32
+    assert vc.cross([1, 0, 0], [0, 1, 0]) == [0, 0, 1]
+    assert "90 درجة" in vc.vector_op(3, [1, 0], [0, 1])[1]
+    assert "الحجم = القيمة المطلقة = 1" in vc.vector_op(6, [1, 0, 0], [0, 1, 0], [0, 0, 1])[1]
+    assert vc.parse_complex("3+4i") == 3 + 4j and vc.parse_complex("٢-i") == 2 - 1j
+    assert vc.cstr((3 + 4j) / (1 - 2j)) == "-1 + 2i"
+    roots = vc.complex_op(6, 8 + 0j, 3 + 0j)
+    assert roots[1].endswith(": 2") and len(roots) == 4
+    assert "5" in vc.complex_op(3, 3 + 4j, 0j)[0]
+    with pytest.raises(ValueError):
+        vc.parse_vector("1")
+
+
+def test_graphs():
+    from abaAcademy.codelab import graphs as g
+    c = g.cities()
+    path, d, _ = g.dijkstra(c, "القدس", "حلب")
+    assert path == ["القدس", "عمّان", "دمشق", "حمص", "حلب"] and d == 625
+    tree, total, _ = g.prim(c)
+    assert len(tree) == len(c) - 1
+    mine = g.build(g.parse_edges("أ ب 4\nأ ج 2\nب ج 1\nب د 5\nج د 8"))
+    assert g.dijkstra(mine, "أ", "د")[1] == 8
+    assert g.bfs(mine, "أ")[0] == ["أ", "ب", "ج", "د"]
+    order, _ = g.topological(g.build(g.parse_edges("ثياب حذاء\nجوارب حذاء\nثياب حزام"), directed=True))
+    assert order.index("ثياب") < order.index("حذاء")
+    assert len(g.components(g.build(g.parse_edges("أ ب\nج د")))) == 2
+    with pytest.raises(ValueError):
+        g.parse_edges("أ")
+
+
+def test_constants():
+    from abaAcademy.science import constants as k
+    syms = {c.symbol: c for c in k.CONSTANTS}
+    assert syms["c"].value == 299792458 and syms["h"].value == 6.62607015e-34 and syms["Nₐ"].value == 6.02214076e23
+    assert abs(syms["R"].value - syms["Nₐ"].value * syms["k"].value) < 1e-8
+    assert abs(syms["F"].value - syms["Nₐ"].value * syms["e"].value) < 1e-4
+    assert len(k.PREFIXES) == 24
+    kilo = [i for i, p in enumerate(k.PREFIXES) if p[1] == "kilo"][0]
+    milli = [i for i, p in enumerate(k.PREFIXES) if p[1] == "milli"][0]
+    assert k.convert_prefix(2, kilo, milli)[0] == 2_000_000
+    q = k.make_question()
+    assert q.answer in q.options
+
+
+def test_text_compare():
+    from abaAcademy.tools import text_compare as tc
+    r = tc.compare("ذهب الطالب إلى المدرسة صباحا", "ذهب الطالب الى المدرصة")
+    assert r.correct == 2 and r.total == 5 and len(r.items) == 3
+    r = tc.compare("ذهب الطالب إلى المدرسة", "ذهب الطالب الى المدرسة", tc.Options(ignore_hamza=True))
+    assert r.score == 100
+    assert tc.compare("العِلْمُ نورٌ.", "العلم نور").score == 100
+
+
+def test_everyday_and_passwords():
+    from abaAcademy.tools import everyday as e
+    assert "30" in e.calc(0, [15, 200])[0]
+    assert "السعر بعد الخصم = 75" in e.calc(3, [100, 25])[1]
+    assert "الأرخص الثانية" in e.calc(7, [10, 500, 18, 1000])[1]
+    assert "ساعة و30 دقيقة" in e.calc(8, [150, 100])[0]
+    pw = e.generate(20)
+    assert len(pw) == 20 and any(c.isdigit() for c in pw) and any(c in e.SYMBOLS for c in pw)
+    assert e.strength("password")[0] == 0
+    assert e.strength(pw)[0] > 100
+    assert len(e.passphrase(5).split("-")) == 5
+    with pytest.raises(ValueError):
+        e.calc(7, [1, 2])
+
+
+def test_huffman():
+    from abaAcademy.tools import ciphers
+    out = ciphers.huffman("abracadabra")
+    assert "23 بت بدل 88" in out and "a: 0" in out

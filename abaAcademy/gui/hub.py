@@ -336,6 +336,30 @@ class HubDialog(AccessibleFrame):
         from .tools_v4_view import NumberWordsDialog
         self.show_child(NumberWordsDialog(self, self.academy, self.speech))
 
+    def _open_vectors_complex(self, evt):
+        from .tools_v4b_view import VectorsComplexDialog
+        self.show_child(VectorsComplexDialog(self, self.academy, self.speech))
+
+    def _open_graph_lab(self, evt):
+        from .tools_v4b_view import GraphLabDialog
+        self.show_child(GraphLabDialog(self, self.academy, self.speech))
+
+    def _open_constants(self, evt):
+        from .tools_v4b_view import ConstantsDialog
+        self.show_child(ConstantsDialog(self, self.academy, self.speech))
+
+    def _open_dictation_check(self, evt):
+        from .tools_v4b_view import DictationCheckDialog
+        self.show_child(DictationCheckDialog(self, self.academy, self.speech))
+
+    def _open_everyday(self, evt):
+        from .tools_v4b_view import EverydayDialog
+        self.show_child(EverydayDialog(self, self.academy, self.speech))
+
+    def _open_passwords(self, evt):
+        from .tools_v4b_view import PasswordsDialog
+        self.show_child(PasswordsDialog(self, self.academy, self.speech))
+
     def _open_chess(self, evt):
         from .chess_view import ChessDialog
         self.show_child(ChessDialog(self, self.academy, self.speech))

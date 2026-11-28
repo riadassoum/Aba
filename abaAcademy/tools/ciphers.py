@@ -166,10 +166,39 @@ def abjad(text: str) -> int:
     return sum(ABJAD.get(c, 0) for c in text)
 
 
+def huffman(text: str) -> str:
+    """Huffman coding: the shortest prefix codes for the text's characters,
+    with the size saved compared with 8 bits per character."""
+    import heapq
+    from itertools import count
+    freq = Counter(text)
+    if not freq:
+        return ""
+    if len(freq) == 1:
+        codes = {next(iter(freq)): "0"}
+    else:
+        tick = count()
+        heap = [(n, next(tick), {c: ""}) for c, n in freq.items()]
+        heapq.heapify(heap)
+        while len(heap) > 1:
+            n1, _, a = heapq.heappop(heap)
+            n2, _, b = heapq.heappop(heap)
+            merged = {c: "0" + v for c, v in a.items()}
+            merged.update({c: "1" + v for c, v in b.items()})
+            heapq.heappush(heap, (n1 + n2, next(tick), merged))
+        codes = heap[0][2]
+    bits = sum(freq[c] * len(codes[c]) for c in freq)
+    name = {" ": "المسافة", "\n": "سطر جديد"}
+    rows = [f"{name.get(c, c)}: {codes[c]} ({freq[c]} مرّة)" for c in sorted(codes, key=lambda c: (len(codes[c]), c))]
+    plain = len(text.encode("utf-8")) * 8
+    return (f"الحروف الأكثر تكرارًا تأخذ رموزًا أقصر. حجم النصّ مرمّزًا {bits} بت بدل {plain} بت، أي توفير "
+            f"{round(100 * (1 - bits / plain))}٪.\n" + "\n".join(rows))
+
+
 METHODS = ["قيصر: تشفير", "قيصر: فكّ بالمفتاح", "قيصر: كسر آلي بتحليل التكرار", "قيصر: جرّب كل المفاتيح",
            "أتباش", "فيجنير: تشفير", "فيجنير: فكّ", "السياج: تشفير", "السياج: فكّ", "تكرار الحروف",
            "إلى الثنائي", "من الثنائي", "إلى الست عشري", "من الست عشري", "إلى Base64", "من Base64",
-           "حساب الجُمَّل"]
+           "حساب الجُمَّل", "ترميز هوفمان (الضغط)"]
 
 
 def run(method: int, text: str, key: str = "") -> str:
@@ -212,6 +241,8 @@ def run(method: int, text: str, key: str = "") -> str:
         return to_base64(text)
     if name == "من Base64":
         return from_base64(text)
+    if name.startswith("ترميز هوفمان"):
+        return huffman(text)
     if name == "حساب الجُمَّل":
         return f"مجموع الجُمَّل {abjad(text)}"
     raise ValueError(name)

@@ -407,6 +407,49 @@ class TestV4Screens(unittest.TestCase):
             self.assertEqual(d.quiz.total, 1)
         finally:
             d.Destroy(); pump()
+        from abaAcademy.gui import tools_v4b_view as tb
+        d, sp = self._open(tb.VectorsComplexDialog)
+        try:
+            d.a.SetValue("1, 0, 0"); d.b.SetValue("0, 1, 0"); d.op.SetSelection(4); d._run()
+            self.assertIn("(0، 0، 1)", d.out.GetValue())
+            d.mode.SetSelection(1); d._mode(); d.op.SetSelection(1); d.a.SetValue("1+i"); d.b.SetValue("1-i"); d._run()
+            self.assertIn("= 2", d.out.GetValue())
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(tb.GraphLabDialog)
+        try:
+            d.algo.SetSelection(2); d._run()
+            self.assertIn("625", d.steps.GetString(0))
+            d.source.SetSelection(1); d.start.SetValue("أ"); d.algo.SetSelection(0); d._run()
+            self.assertIn("أ، ب، ج", d.steps.GetString(0))
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(tb.ConstantsDialog)
+        try:
+            d.query.SetValue("بلانك"); d._search()
+            self.assertIn("6.62607015", d.list.GetString(0))
+            d.quiz.next(); d.quizList.SetSelection(0); d.quiz.answer()
+            self.assertEqual(d.quiz.total, 1)
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(tb.DictationCheckDialog)
+        try:
+            d.original.SetValue("ذهب الطالب إلى المدرسة"); d.pupil.SetValue("ذهب الطالب الى المدرسه"); d._run()
+            self.assertIn("الدرجة 50", d.list.GetString(0))
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(tb.EverydayDialog)
+        try:
+            d.values.SetValue("15, 200"); d._run()
+            self.assertIn("30", d.out.GetValue())
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(tb.PasswordsDialog)
+        try:
+            d._gen()
+            self.assertEqual(len(d.out.GetValue()), 16)
+        finally:
+            d.Destroy(); pump()
         d, sp = self._open(tv.AnalyzerDialog)
         try:
             d.word.SetValue("المدرسة"); d._analyse()
