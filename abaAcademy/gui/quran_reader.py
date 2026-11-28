@@ -529,7 +529,7 @@ class QuranReader(AccessibleDialog):
                 self._script_id = sid
                 self._go(self._mode, self._number, target_num=cur, focus=True)
                 self.announce("تم تغيير النص.")
-            wx.CallAfter(_apply)
+            self.call_after(_apply)
         else:
             self.call_after(self.announce, "تعذّر تنزيل هذا النص.")
 

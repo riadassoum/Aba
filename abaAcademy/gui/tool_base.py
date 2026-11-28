@@ -93,7 +93,7 @@ class ToolDialog(AccessibleDialog):
         if height:
             ctrl.SetMinSize(wx.Size(-1, height))
         if on_enter and not multiline:
-            ctrl.Bind(wx.EVT_TEXT_ENTER, lambda e: on_enter())
+            ctrl.Bind(wx.EVT_TEXT_ENTER, lambda e: self._safe(on_enter))
         if multiline:
             self.sizer.Add(wx.StaticText(self.panel, label=label + ":"), 0,
                            wx.LEFT | wx.RIGHT | wx.TOP, 6)
@@ -109,7 +109,7 @@ class ToolDialog(AccessibleDialog):
         if choices:
             ctrl.SetSelection(max(0, min(len(choices) - 1, selection)))
         if on_change:
-            self.bind_choice(ctrl, lambda e: on_change())
+            self.bind_choice(ctrl, lambda e: self._safe(on_change))
         self._row(label, ctrl, 0)
         return ctrl
 
@@ -138,9 +138,9 @@ class ToolDialog(AccessibleDialog):
         ctrl.SetName(label)
         ctrl.SetMinSize(wx.Size(-1, height))
         if on_activate:
-            ctrl.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: on_activate())
+            ctrl.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self._safe(on_activate))
         if on_select:
-            ctrl.Bind(wx.EVT_LISTBOX, lambda e: on_select())
+            ctrl.Bind(wx.EVT_LISTBOX, lambda e: self._safe(on_select))
         self.sizer.Add(ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         if items:
             self.select_index(ctrl, 0)

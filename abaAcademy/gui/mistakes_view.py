@@ -161,7 +161,7 @@ class MistakesView(AccessibleDialog):
         "af3al_khamsa": "الأفعال الخمسة", "sun_moon_l": "الحروف الشمسية والقمرية",
         "taa": "التاء المربوطة والمفتوحة", "hamza_pos": "مواضع الهمزة",
         "hamza_mid": "الهمزة المتوسطة", "hamza_end": "الهمزة المتطرفة",
-        "alif": "الألف", "conjugate": "التصريف", "conjugation": "التصريف",
+        "alif": "الألف", "conjugate": "التصريف",
         "arabic_extra": "إثراء لغوي",
         # computer / the screen reader
         "browseelem": "تصفّح العناصر", "find": "البحث", "readtext": "قراءة النص",
@@ -176,7 +176,7 @@ class MistakesView(AccessibleDialog):
         "morning": "الصباح", "discoveries": "الاكتشافات", "senses": "الحواسّ",
         # language-drill kinds
         "confusable": "كلمات متشابهة", "matching": "مطابقة", "listen": "استماع",
-        "dictation": "إملاء", "translate": "ترجمة", "words": "مفردات",
+        "translate": "ترجمة", "words": "مفردات",
         "vocab": "مفردات", "punctuation": "الترقيم", "punct": "الترقيم",
         "marks": "علامات", "mastery": "إتقان",
     }
@@ -218,7 +218,7 @@ class MistakesView(AccessibleDialog):
                 session = self.academy.build_weak_topics_session(limit=15)
             except Exception:
                 session = None
-            wx.CallAfter(finish, session)
+            self.call_after(finish, session)
 
         def finish(session):
             if session is None:

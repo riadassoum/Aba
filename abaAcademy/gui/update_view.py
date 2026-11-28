@@ -100,9 +100,9 @@ class UpdateDialog(AccessibleDialog):
         def work():
             try:
                 updater.download(url, dest)
-                wx.CallAfter(done, True, dest)
+                self.call_after(done, True, dest)
             except Exception as exc:
-                wx.CallAfter(done, False, str(exc))
+                self.call_after(done, False, str(exc))
 
         def done(ok, info):
             if not ok:

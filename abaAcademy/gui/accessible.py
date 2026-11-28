@@ -237,7 +237,17 @@ if _WX:
                 # Single-key advance/confirm from anywhere that isn't an editable
                 # text field (those need Enter for their own submit). Screens
                 # override on_enter_key() to do the right thing.
-                if not self.on_enter_key():
+                try:
+                    handled = self.on_enter_key()
+                except ValueError as exc:
+                    self.announce(str(exc) or "قيمة غير صالحة.")
+                    handled = True
+                except Exception as exc:
+                    import logging
+                    logging.getLogger("aba").exception("Enter failed in %s", type(self).__name__)
+                    self.announce(f"تعذّر تنفيذ الأمر: {exc}")
+                    handled = True
+                if not handled:
                     evt.Skip()
             else:
                 evt.Skip()

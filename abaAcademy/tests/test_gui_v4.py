@@ -471,6 +471,54 @@ class TestV4Screens(unittest.TestCase):
             self.assertEqual(d.list.GetCount(), 4)
         finally:
             d.Destroy(); pump()
+        from abaAcademy.gui import tools_v4d_view as td
+        d, sp = self._open(td.QuranStatsDialog)
+        try:
+            d.surah.SetSelection(107); d._surah()
+            self.assertIn("3 آيات", d.list.GetString(0))
+            d.word.SetValue("الله"); d._word()
+            self.assertIn("وردت", d.list.GetString(0))
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(td.ForeignBrailleDialog)
+        try:
+            d.text.SetValue("Hi"); d._to()
+            self.assertEqual(d.out.GetValue(), "⠠⠓⠊")
+            d.quiz.next(); d.quizList.SetSelection(0); d.quiz.answer()
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(td.IonsDialog)
+        try:
+            d._make()
+            self.assertIn("NaCl", " ".join(d.list.GetStrings()))
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(td.RhymesDialog)
+        try:
+            d.word.SetValue("قمر"); d._find()
+            self.assertGreater(d.list.GetCount(), 20)
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(td.CpuDialog)
+        try:
+            d._run()
+            self.assertIn("الإخراج: 15", d.list.GetString(0))
+            d._reset(); d._step(); d._step()
+            self.assertEqual(d.list.GetCount(), 2)
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(td.AutomataDialog)
+        try:
+            d.word.SetValue("1010"); d._run()
+            self.assertEqual(d.list.GetString(0), "مقبولة.")
+        finally:
+            d.Destroy(); pump()
+        d, sp = self._open(td.WorksheetsDialog)
+        try:
+            d._make()
+            self.assertEqual(d.list.GetCount(), 20)
+        finally:
+            d.Destroy(); pump()
         d, sp = self._open(tv.AnalyzerDialog)
         try:
             d.word.SetValue("المدرسة"); d._analyse()

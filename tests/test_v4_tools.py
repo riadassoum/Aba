@@ -290,3 +290,85 @@ def test_world_clock():
     out = w.convert("18:30", i, [w.NAMES.index("لندن")], datetime(2026, 1, 15, 12, tzinfo=timezone.utc))
     assert out[1] == "لندن: 16:30"
     assert len(w.now_all()) == len(w.CITIES)
+
+
+def test_quran_stats():
+    from abaAcademy.quran_engine import stats
+    assert "77430 كلمة" in stats.totals()[1]
+    s = stats.surah_stats(108)
+    assert "3 آيات" in s[0] and "10 كلمات" in s[0] and "في الصفحة 602" in s[1]
+    assert stats.surah_stats(2)[0].startswith("سورة البقرة")
+    assert stats.ranking("ayat")[1] == "1. البقرة: 286 آية"
+    assert stats.occurrences("الله")[0] > 2000
+    assert stats.frequent(5)[0].startswith("الله")
+    with pytest.raises(ValueError):
+        stats.surah_stats(115)
+
+
+def test_foreign_braille():
+    from abaAcademy.braille import foreign as f
+    b = f.to_braille("Hello 2026!")
+    assert b == "⠠⠓⠑⠇⠇⠕⠀⠼⠃⠚⠃⠋⠖" and f.from_braille(b) == "Hello 2026!"
+    b = f.to_braille("Élève à 15 ans", "fr")
+    assert b.startswith("⠨⠿") and f.from_braille(b, "fr") == "Élève à 15 ans"
+    assert f.dots_of("⠿") == "123456"
+    q = f.make_question("fr")
+    assert q.answer in q.options
+
+
+def test_ions():
+    from abaAcademy.science import ions as i
+    C = {x.formula + str(x.charge): x for x in i.CATIONS}
+    A = {x.formula: x for x in i.ANIONS}
+    for c, a, want in [("Al3", "SO4", "Al2(SO4)3"), ("Ca2", "PO4", "Ca3(PO4)2"), ("Na1", "Cl", "NaCl"),
+                       ("NH41", "CO3", "(NH4)2CO3"), ("Fe3", "O", "Fe2O3"), ("Mg2", "OH", "Mg(OH)2")]:
+        assert i.compound(C[c], A[a])[0] == want
+    assert "كلوريد الصوديوم" in i.compound(C["Na1"], A["Cl"])[1][-1]
+    for _ in range(20):
+        q = i.make_question()
+        assert q.answer in q.options and len(set(q.options)) == 4
+
+
+def test_rhymes():
+    from abaAcademy.arabic_lab import rhymes
+    words = rhymes.find("قمر")
+    assert len(words) > 20 and "قمر" not in words
+    assert rhymes.count_by_rawi()[0].startswith("ر:")
+
+
+def test_cpu():
+    from abaAcademy.codelab import cpu
+    outs = [cpu.run(src)[0].out for src in cpu.EXAMPLES.values()]
+    assert outs == [[15], [120], [42], [0, 1, 1, 2, 3, 5, 8, 13]]
+    m, trace = cpu.run("loop:\nJMP loop", max_steps=50)
+    assert "حلقة" in trace[-1]
+    with pytest.raises(cpu.CPUError):
+        cpu.assemble("FOO A")
+    with pytest.raises(cpu.CPUError):
+        cpu.run("MOV A, 1\nDIV A, 0")
+
+
+def test_automata():
+    from abaAcademy.codelab import automata as a
+    d = a.parse(a.EXAMPLES["عدد ثنائي يقبل القسمة على 3"])
+    assert [a.run(d, format(n, "b"))[0] for n in range(10)] == [n % 3 == 0 for n in range(10)]
+    e = a.parse(a.EXAMPLES["ينتهي بـ ab"])
+    assert a.run(e, "aab")[0] and not a.run(e, "aba")[0]
+    with pytest.raises(a.DFAError):
+        a.parse("البداية: q0\nq0 a q1\nq0 a q2")
+
+
+def test_worksheets():
+    import random
+    from abaAcademy.teacher import worksheets as w
+    r = random.Random(4)
+    for k in range(len(w.KINDS)):
+        items = w.make(k, 1, 10, r)
+        assert len(items) == 10 and all(q and a for q, a in items)
+    for q, a in w.make(0, 0, 20, r):
+        x, y = q.rstrip(" =").split(" + ")
+        assert int(x) + int(y) == int(a)
+    for q, a in w.make(3, 1, 20, r):
+        x, y = q.rstrip(" =").split(" ÷ ")
+        assert int(x) // int(y) == int(a) and int(x) % int(y) == 0
+    assert "page-break-before" in w.as_html("ورقة", w.make(0, 0, 3))

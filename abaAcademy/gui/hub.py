@@ -202,8 +202,19 @@ class HubDialog(AccessibleFrame):
     def _resolve(self, name):
         if name.startswith("course:"):
             cid = name.split(":", 1)[1]
-            return lambda evt, c=cid: self._open_course(c)
-        return getattr(self, name)
+            fn = lambda evt, c=cid: self._open_course(c)    # noqa: E731
+        else:
+            fn = getattr(self, name)
+
+        def guarded(evt, _fn=fn):
+            """A screen that fails to open is reported, not left to crash the menu."""
+            try:
+                return _fn(evt)
+            except Exception as exc:
+                import logging
+                logging.getLogger("aba").exception("feature %s failed to open", name)
+                self.announce(f"تعذّر فتح هذه الميزة: {exc}")
+        return guarded
 
     RECENT_KEY = "hub_recent_features"
 
@@ -376,6 +387,34 @@ class HubDialog(AccessibleFrame):
         from .tools_v4c_view import WorldClockDialog
         self.show_child(WorldClockDialog(self, self.academy, self.speech))
 
+    def _open_quran_stats(self, evt):
+        from .tools_v4d_view import QuranStatsDialog
+        self.show_child(QuranStatsDialog(self, self.academy, self.speech))
+
+    def _open_foreign_braille(self, evt):
+        from .tools_v4d_view import ForeignBrailleDialog
+        self.show_child(ForeignBrailleDialog(self, self.academy, self.speech))
+
+    def _open_ions(self, evt):
+        from .tools_v4d_view import IonsDialog
+        self.show_child(IonsDialog(self, self.academy, self.speech))
+
+    def _open_rhymes(self, evt):
+        from .tools_v4d_view import RhymesDialog
+        self.show_child(RhymesDialog(self, self.academy, self.speech))
+
+    def _open_cpu(self, evt):
+        from .tools_v4d_view import CpuDialog
+        self.show_child(CpuDialog(self, self.academy, self.speech))
+
+    def _open_automata(self, evt):
+        from .tools_v4d_view import AutomataDialog
+        self.show_child(AutomataDialog(self, self.academy, self.speech))
+
+    def _open_worksheets(self, evt):
+        from .tools_v4d_view import WorksheetsDialog
+        self.show_child(WorksheetsDialog(self, self.academy, self.speech))
+
     def _open_chess(self, evt):
         from .chess_view import ChessDialog
         self.show_child(ChessDialog(self, self.academy, self.speech))
@@ -546,7 +585,7 @@ class HubDialog(AccessibleFrame):
                 session = builder()
             except Exception:
                 session = None
-            wx.CallAfter(finish, session)
+            self.call_after(finish, session)
 
         def finish(session):
             if session is None:

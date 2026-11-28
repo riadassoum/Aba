@@ -28,6 +28,11 @@ def _profiles():
     return profiles
 
 
+def _need_root(root):
+    if not root:
+        raise ValueError("ملفّات المتعلّمين متاحة في البرنامج المكتبي فقط.")
+
+
 class ProfilesDialog(ToolDialog):
     TITLE = "ملفّات المتعلّمين"
     SIZE = (700, 560)
@@ -64,6 +69,7 @@ class ProfilesDialog(ToolDialog):
         return self._ids[i]
 
     def _create(self) -> None:
+        _need_root(self.root)
         p = _profiles().create(self.root, self.nameEntry.GetValue())
         self.nameEntry.SetValue("")
         self._refresh(p.id)
@@ -72,6 +78,7 @@ class ProfilesDialog(ToolDialog):
 
     def _rename(self) -> None:
         pid = self._selected()
+        _need_root(self.root)
         _profiles().rename(self.root, pid, self.nameEntry.GetValue())
         self.nameEntry.SetValue("")
         self._refresh(pid)
