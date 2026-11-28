@@ -28,7 +28,10 @@ class DiacritizerDialog(ToolDialog):
         self.add_text("اكتب نصًّا عربيًّا أو الصقه، فيُشكَّل آليًّا بالمشكِّل العصبي راوي، وهو المشكِّل الذي تقرأ به "
                       "أصوات فصيح، مدرَّبًا على العربية الحديثة وكتب التراث. الحركات التي كتبتها أنت تبقى كما هي، "
                       "ويكمل راوي الباقي. التشكيل الآلي صحيح في أغلب النصوص لكنه قد يخطئ، فلا تعتمد عليه في القرآن "
-                      "والحديث والشعر، وراجعه عند معلّمك فيما يهمّ.")
+                      "والحديث والشعر، وراجعه عند معلّمك فيما يهمّ. ويمكنك اختيار برق، محرّك التشكيل السريع من "
+                      "PlanetBlindTech، بدل راوي.")
+        self.engines = dz.engines() or [("rawi", "راوي")]
+        self.engine = self.add_choice("المشكِّل", [n for _, n in self.engines], 0)
         self.keep = self.add_choice("حركاتك المكتوبة", ["أبقِها ويكمل راوي الباقي", "شكِّل النصّ من جديد"], 0)
         self.source = self.add_entry("النصّ", multiline=True, height=140,
                                      value=target.GetStringSelection() or target.GetValue() if target else "")
@@ -59,13 +62,11 @@ class DiacritizerDialog(ToolDialog):
         self.busy = True
         self._say("جارٍ التشكيل.")
         keep = self.keep.GetSelection() == 0
-        if not keep:
-            from ..arabic_lab import rawi
-            text = rawi.strip(text)
+        eng = self.engines[self.engine.GetSelection()][0]
 
         def work():
             try:
-                res = dz.diacritize(text, keep_user_marks=keep)
+                res = dz.diacritize(text, keep_user_marks=keep, engine=eng)
                 err = None
             except Exception as e:
                 res, err = "", str(e)

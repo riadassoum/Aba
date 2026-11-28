@@ -95,3 +95,15 @@ def test_rawi_diacritizer():
     assert d.diacritize("التفاحةُ")[-1] == "\u064F"          # the writer's damma wins
     assert rawi.merge_user_marks("أُكلت", "أَكَلَتْ") == "أُكَلَتْ"
     assert d.diacritize("ب") == "ب"
+
+
+def test_barq_diacritizer():
+    import pytest
+    from abaAcademy.arabic_lab import barq, diacritizer as d
+    if not barq.available():
+        pytest.skip("no Barq library on this platform")
+    assert d.diacritize("ذهب الطالب إلى المدرسة صباحا مع أصدقائه.", engine="barq") == \
+        "ذَهَبَ الطَّالِبُ إِلَى الْمَدْرَسَةِ صَبَاحًا مَعَ أَصْدِقَائِهِ."
+    assert d.diacritize("سأل المؤمن عن بيتنا", engine="barq") == "سَأَلَ الْمُؤْمِنُ عَنْ بَيْتِنَا"
+    assert d.diacritize("قال: Hello", engine="barq").endswith("Hello")
+    assert [k for k, _ in d.engines()] == ["rawi", "barq"]

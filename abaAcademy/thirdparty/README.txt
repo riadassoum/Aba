@@ -19,6 +19,11 @@ Rawi, the diacritizer of Fasih by Riad Assoum - https://github.com/riadassoum/fa
   onnxruntime.dll, onnxruntime_providers_shared.dll and msvcp140.dll: ONNX Runtime (MIT, ONNXRUNTIME-LICENSE.txt)
   with the Microsoft C++ runtime it needs, exactly as Fasih ships them. Used through abaAcademy.arabic_lab.rawi.
 
+Barq (برق), PlanetBlindTech's tashkeel engine by Shamseddin (GPL-3.0-or-later), as included in Fasih (barq/)
+  cpp/: the engine's source; tashkeel_engine.dll: the Windows build made for Fasih from it;
+  tashkeel_engine.tash: Shamseddin's model; README.md from Fasih; LICENSE-GPL.txt. Used through
+  abaAcademy.arabic_lab.barq.
+
 The libraries of Taha Zerrouki's Mishkal project that the word analyser and the collocations dictionary
 need, as published on PyPI and bundled unchanged: qalsadi 0.5.1 (morphological analyzer),
 arramooz-pysqlite 0.4.2 (dictionary), maskouk-pysqlite 0.1 (collocations), naftawayh 0.4 (word tagger),

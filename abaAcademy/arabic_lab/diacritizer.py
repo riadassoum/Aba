@@ -77,8 +77,8 @@ _worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="qalsadi")
 
 
 def available() -> bool:
-    from . import rawi
-    return rawi.available()
+    from . import barq, rawi
+    return rawi.available() or barq.available()
 
 
 def engine():
@@ -100,8 +100,24 @@ def _safe_warm() -> None:
         pass
 
 
-def diacritize(text: str, keep_user_marks: bool = True) -> str:
-    from . import rawi
-    if not rawi.available():
-        raise RuntimeError("المشكِّل الآلي غير متاح في هذه النسخة.")
-    return rawi.diacritize(text, keep_user_marks=keep_user_marks)
+ENGINES = [("rawi", "راوي، المشكِّل العصبي من فصيح"), ("barq", "برق، محرّك PlanetBlindTech السريع")]
+
+
+def engines() -> list:
+    """The diacritizers present in this build, as (key, Arabic name)."""
+    from . import barq, rawi
+    ok = {"rawi": rawi.available(), "barq": barq.available()}
+    return [(k, n) for k, n in ENGINES if ok[k]]
+
+
+def diacritize(text: str, keep_user_marks: bool = True, engine: str = "rawi") -> str:
+    from . import barq, rawi
+    if engine == "barq" and barq.available():
+        return barq.diacritize(text, keep_user_marks=keep_user_marks)
+    if rawi.available():
+        if not keep_user_marks:
+            text = rawi.strip(text)
+        return rawi.diacritize(text, keep_user_marks=keep_user_marks)
+    if barq.available():
+        return barq.diacritize(text, keep_user_marks=keep_user_marks)
+    raise RuntimeError("المشكِّل الآلي غير متاح في هذه النسخة.")
