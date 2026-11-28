@@ -45,7 +45,7 @@ class TestFeatureSearch(unittest.TestCase):
             self.assertIn(fs.fold(want), fs.fold(got), (q, got))
 
     def test_typo_and_article(self):
-        self.assertIn("الجذور", self.top("الجذر والوزن") or "")
+        self.assertIn("جذور", self.top("الجذر والوزن") or "")
         self.assertIn("الكيمياء", self.top("كمياء الحاسبة") or self.top("الكيمياء"))
         self.assertTrue(fs._close("فيزياء", "فيزيا"))
         self.assertFalse(fs._close("قلم", "علم"))

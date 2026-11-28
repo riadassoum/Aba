@@ -440,8 +440,8 @@ class TestV4Screens(unittest.TestCase):
             d.Destroy(); pump()
         d, sp = self._open(tb.EverydayDialog)
         try:
-            d.values.SetValue("15, 200"); d._run()
-            self.assertIn("30", d.out.GetValue())
+            d.calc.SetSelection(1); d.values.SetValue("100, 11"); d._run()
+            self.assertIn("111", d.out.GetValue())
         finally:
             d.Destroy(); pump()
         d, sp = self._open(tb.PasswordsDialog)

@@ -228,17 +228,17 @@ def test_text_compare():
 
 def test_everyday_and_passwords():
     from abaAcademy.tools import everyday as e
-    assert "30" in e.calc(0, [15, 200])[0]
-    assert "السعر بعد الخصم = 75" in e.calc(3, [100, 25])[1]
-    assert "الأرخص الثانية" in e.calc(7, [10, 500, 18, 1000])[1]
-    assert "ساعة و30 دقيقة" in e.calc(8, [150, 100])[0]
+    assert "زيادة" in e.calc(0, [100, 120])[0]
+    assert "السعر الشامل = 111" in e.calc(1, [100, 11])[0]
+    assert "الأرخص الثانية" in e.calc(4, [10, 500, 18, 1000])[1]
+    assert "ساعة و30 دقيقة" in e.calc(5, [150, 100])[0]
     pw = e.generate(20)
     assert len(pw) == 20 and any(c.isdigit() for c in pw) and any(c in e.SYMBOLS for c in pw)
     assert e.strength("password")[0] == 0
     assert e.strength(pw)[0] > 100
     assert len(e.passphrase(5).split("-")) == 5
     with pytest.raises(ValueError):
-        e.calc(7, [1, 2])
+        e.calc(4, [1, 2])
 
 
 def test_huffman():

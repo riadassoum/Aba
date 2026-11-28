@@ -3,10 +3,9 @@
 abaAcademy.tools.everyday
 =========================
 
-حاسبة النسب والحياة اليومية — the percentages and money sums of daily
-life, each with its steps: a percentage of a number, what percent one
-number is of another, percentage increase or decrease, a discount and the
-price after it, adding or removing VAT, sharing a bill with a tip, which
+حسابات الحياة اليومية — the money and travel sums of daily life, each
+with its steps (plain percentages and discounts are in the fractions
+screen): percentage increase or decrease, adding or removing VAT, sharing a bill with a tip, which
 pack is cheaper per unit, the average speed and time of a trip, and fuel
 use. Plus the password tools of the programming course: a generator using
 the operating system's secure randomness and a strength check.
@@ -24,14 +23,17 @@ def _f(x: float) -> str:
     return f"{round(x, 2):g}"
 
 
-CALCS = ["كم يساوي س٪ من عدد (النسبة، العدد)", "كم نسبة عدد من آخر (الجزء، الكلّ)",
-         "نسبة التغيّر (القديم، الجديد)", "الخصم (السعر، نسبة الخصم)", "إضافة الضريبة (السعر، النسبة)",
+CALCS = ["نسبة التغيّر (القديم، الجديد)", "إضافة الضريبة (السعر، النسبة)",
          "استخراج الضريبة من سعر شامل (السعر الشامل، النسبة)", "تقسيم فاتورة (المبلغ، عدد الأشخاص، نسبة الإكرامية)",
          "أيّ العبوتين أرخص (سعر الأولى، كمّيتها، سعر الثانية، كمّيتها)",
          "الرحلة (المسافة بالكيلومتر، السرعة كم/ساعة)", "استهلاك الوقود (المسافة، اللترات، سعر اللتر)"]
 
 
+_OLD = [2, 4, 5, 6, 7, 8, 9]          # the percentage and discount sums live in the fractions screen
+
+
 def calc(i: int, v: List[float]) -> List[str]:
+    i = _OLD[i]
     need = [2, 2, 2, 2, 2, 2, 3, 4, 2, 3][i]
     if len(v) < need:
         raise ValueError(f"هذا الحساب يحتاج {need} قيم مفصولة بفواصل.")

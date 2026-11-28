@@ -236,14 +236,14 @@ class DictationCheckDialog(ToolDialog):
 
 
 class EverydayDialog(ToolDialog):
-    TITLE = "النسب والحسابات اليومية"
+    TITLE = "حسابات الحياة اليومية"
     SIZE = (800, 600)
 
     def __init__(self, parent, academy, speech):
         super().__init__(parent, academy, speech)
         from ..tools import everyday
         self.e = everyday
-        self.add_text("النسب المئوية والخصم والضريبة وتقسيم الفاتورة ومقارنة الأسعار والرحلات والوقود، بالخطوات. "
+        self.add_text("الضريبة وتقسيم الفاتورة ومقارنة الأسعار ونسبة التغيّر والرحلات والوقود، بالخطوات (والنسب والخصومات في شاشة الكسور). "
                       "اكتب القيم مفصولة بفواصل بالترتيب المكتوب في اسم الحساب.")
         self.calc = self.add_choice("الحساب", everyday.CALCS, 0)
         self.values = self.add_entry("القيم (Enter للحساب)", on_enter=self._run)
@@ -253,7 +253,7 @@ class EverydayDialog(ToolDialog):
         self.finish(self.values)
 
     def instructions(self) -> str:
-        return "اختر الحساب واكتب القيم بالترتيب، مثل 15، 200 لحساب 15٪ من 200، ثم Enter."
+        return "اختر الحساب واكتب القيم بالترتيب، مثل 100، 11 لإضافة ضريبة 11٪ إلى 100، ثم Enter."
 
     def _run(self):
         vals = [parse_float(p) for p in self.values.GetValue().replace("،", ",").split(",") if p.strip()]
