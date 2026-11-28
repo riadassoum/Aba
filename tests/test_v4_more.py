@@ -82,9 +82,16 @@ def test_bundled_translations():
         assert len(d) == 6236 and all(d[:7])
 
 
-def test_mishkal_diacritizer():
-    from abaAcademy.arabic_lab import diacritizer as d
-    assert d.available()
-    out = d.diacritize("ذهب الولد إلى المدرسة\nالعلم نور")
-    assert out.split("\n")[0] == "ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ"
-    assert out.split("\n")[1].startswith("الْعِلْمُ")
+def test_rawi_diacritizer():
+    import pytest
+    from abaAcademy.arabic_lab import diacritizer as d, rawi
+    if not d.available():
+        pytest.skip("no Rawi helper on this platform")
+    out = d.diacritize("ذهب الطالب إلى المدرسة صباحا مع أصدقائه.\nالعلم نور والجهل ظلام")
+    assert out.split("\n")[0] == "ذَهَبَ الطَّالِبُ إِلَى الْمَدْرَسَةِ صَبَاحًا مَعَ أَصْدِقَائِهِ."
+    assert out.split("\n")[1].startswith("الْعِلْمُ نُورٌ وَالْجَهْلُ")
+    assert d.diacritize("سأل المؤمن عن بيتنا") == "سَأَلَ الْمُؤْمِنُ عَنْ بَيْتِنَا"
+    assert d.diacritize("قال: Hello يا صديقي").startswith("قَالَ: Hello يَا")
+    assert d.diacritize("التفاحةُ")[-1] == "\u064F"          # the writer's damma wins
+    assert rawi.merge_user_marks("أُكلت", "أَكَلَتْ") == "أُكَلَتْ"
+    assert d.diacritize("ب") == "ب"

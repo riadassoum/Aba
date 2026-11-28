@@ -123,8 +123,6 @@ def test_math_lab_new():
 
 def test_analyzer():
     from abaAcademy.arabic_lab import analyzer, diacritizer
-    if not diacritizer.available():
-        pytest.skip("mishkal missing")
     rs = analyzer.analyse("المدرسة")
     assert rs and rs[0].root == "درس"
     assert analyzer.lemmas("ذهب الطلاب إلى المدارس") == ["ذهب", "طالب", "إلى", "مدارس"]

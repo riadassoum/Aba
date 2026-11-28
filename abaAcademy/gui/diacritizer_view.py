@@ -4,7 +4,7 @@ abaAcademy.gui.diacritizer_view
 ===============================
 
 المشكِّل الآلي — paste or type Arabic text and get it back with its short
-vowels, from Mishkal. The vowelled text can be heard (speech synthesizers
+vowels, with Rawi, the diacritizer of Riad Assoum's Fasih voices. The vowelled text can be heard (speech synthesizers
 pronounce it far better), copied, or sent back to the homework editor.
 """
 
@@ -25,9 +25,11 @@ class DiacritizerDialog(ToolDialog):
     def __init__(self, parent, academy, speech, target: "wx.TextCtrl" = None):
         super().__init__(parent, academy, speech)
         self.target = target
-        self.add_text("اكتب نصًّا عربيًّا أو الصقه، فيُشكَّل آليًّا بمشروع مِشكال المفتوح لطه زروقي. التشكيل الآلي "
-                      "صحيح في أغلب النثر العادي لكنه قد يخطئ، فلا تعتمد عليه في القرآن والحديث والشعر، وراجعه "
-                      "عند معلّمك فيما يهمّ.")
+        self.add_text("اكتب نصًّا عربيًّا أو الصقه، فيُشكَّل آليًّا بالمشكِّل العصبي راوي، وهو المشكِّل الذي تقرأ به "
+                      "أصوات فصيح، مدرَّبًا على العربية الحديثة وكتب التراث. الحركات التي كتبتها أنت تبقى كما هي، "
+                      "ويكمل راوي الباقي. التشكيل الآلي صحيح في أغلب النصوص لكنه قد يخطئ، فلا تعتمد عليه في القرآن "
+                      "والحديث والشعر، وراجعه عند معلّمك فيما يهمّ.")
+        self.keep = self.add_choice("حركاتك المكتوبة", ["أبقِها ويكمل راوي الباقي", "شكِّل النصّ من جديد"], 0)
         self.source = self.add_entry("النصّ", multiline=True, height=140,
                                      value=target.GetStringSelection() or target.GetValue() if target else "")
         self.add_buttons([("شكِّل", self._run), ("اقرأ النصّ المشكول", self._read)], close=False)
@@ -44,7 +46,7 @@ class DiacritizerDialog(ToolDialog):
         dz.preload()
 
     def instructions(self) -> str:
-        return ("اكتب النصّ أو الصقه ثم اضغط شكِّل. يُحمَّل المشكِّل في ثانيتين أوّل مرّة. "
+        return ("اكتب النصّ أو الصقه ثم اضغط شكِّل. يبدأ المشكِّل في ثانية أوّل مرّة، ثم يشكّل الجملة في جزء من الثانية. "
                 "النتيجة في مربّع النصّ المشكول، تقرؤها حرفًا حرفًا بالأسهم أو تنسخها.")
 
     def _run(self):
@@ -56,10 +58,14 @@ class DiacritizerDialog(ToolDialog):
             return
         self.busy = True
         self._say("جارٍ التشكيل.")
+        keep = self.keep.GetSelection() == 0
+        if not keep:
+            from ..arabic_lab import rawi
+            text = rawi.strip(text)
 
         def work():
             try:
-                res = dz.diacritize(text)
+                res = dz.diacritize(text, keep_user_marks=keep)
                 err = None
             except Exception as e:
                 res, err = "", str(e)

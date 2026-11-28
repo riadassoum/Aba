@@ -40,7 +40,7 @@ class AnalyzerDialog(ToolDialog):
         super().__init__(parent, academy, speech)
         self.add_text("اكتب كلمة عربية فتسمع كل احتمالات تحليلها: الكلمة مشكولة، ونوعها، وجذرها، وأصلها، وسوابقها "
                       "ولواحقها، والزمن والضمير والعدد والجنس والإعراب. واكتب نصًّا لتعرف أصل كل كلماته. التحليل "
-                      "بمحلّل القلصادي المفتوح لطه زروقي، وهو المحلّل الذي يعتمد عليه المشكِّل.")
+                      "بمحلّل القلصادي المفتوح لطه زروقي.")
         self.word = self.add_entry("الكلمة (Enter للتحليل)", on_enter=self._analyse)
         self.list = self.add_list("احتمالات التحليل", [], height=170, on_select=self._show,
                                   on_activate=lambda: self._say(self._current()))
@@ -49,8 +49,8 @@ class AnalyzerDialog(ToolDialog):
         self.add_buttons([("حلّل الكلمة", self._analyse), ("استخرج الأصول", self._lemmas)])
         self.readings = []
         self.finish(self.word)
-        from ..arabic_lab import diacritizer
-        diacritizer.preload()
+        from ..arabic_lab import analyzer, diacritizer
+        diacritizer._worker.submit(analyzer._load)
 
     def instructions(self) -> str:
         return ("اكتب الكلمة واضغط Enter، ثم تنقّل في الاحتمالات بالأسهم. الاحتمالات مرتّبة من الأشيع إلى الأندر. "

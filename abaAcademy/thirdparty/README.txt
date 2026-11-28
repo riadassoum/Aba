@@ -13,12 +13,16 @@ folder to the import path.
 sunfish by Thomas Ahle and contributors (GPL-3.0) - https://github.com/thomasahle/sunfish
   The classic chess engine, sunfish.py, unchanged; its UCI loop is not used.
 
-Mishkal 0.4.1, the Arabic diacritizer, by Taha Zerrouki (GPL) - https://github.com/linuxscout/mishkal
-  with the libraries it needs, as published on PyPI and bundled unchanged:
-  qalsadi 0.5.1 (morphological analyzer), asmai 0.1, arramooz-pysqlite 0.4.2 (dictionary),
-  maskouk-pysqlite 0.1 (collocations), sylajone 0.3.1 (syntax), naftawayh 0.4 (word tagger),
-  tashaphyne 0.3.6 (stemmer), alyahmor 0.2 (affixes), mysam-tagmanager 0.4.1, Arabic-Stopwords 0.4.3,
-  all by Taha Zerrouki and contributors (GPL); pickledb 1.6 (BSD), aiofiles (Apache-2.0),
-  codernitydb3 0.6.0 (Apache-2.0) and six (MIT). PyArabic is now the complete package.
-  They are imported through abaAcademy.arabic_lab.diacritizer.
-  From naftawayh, two Python 2 helper scripts that nothing imports (create_verbstamp.py, ar_ctype.py) were left out.
+Rawi, the diacritizer of Fasih by Riad Assoum - https://github.com/riadassoum/fasih (rawi/)
+  rawi_fasih.onnx and vocab.json: Rawi v3 by TigreGotico (Apache-2.0), fine-tuned for Fasih (see Fasih's
+  tools/rawi_ft); rawi_host.c and rawi_host.exe: Fasih's helper that runs the model in its own process;
+  onnxruntime.dll, onnxruntime_providers_shared.dll and msvcp140.dll: ONNX Runtime (MIT, ONNXRUNTIME-LICENSE.txt)
+  with the Microsoft C++ runtime it needs, exactly as Fasih ships them. Used through abaAcademy.arabic_lab.rawi.
+
+The libraries of Taha Zerrouki's Mishkal project that the word analyser and the collocations dictionary
+need, as published on PyPI and bundled unchanged: qalsadi 0.5.1 (morphological analyzer),
+arramooz-pysqlite 0.4.2 (dictionary), maskouk-pysqlite 0.1 (collocations), naftawayh 0.4 (word tagger),
+tashaphyne 0.3.6 (stemmer), alyahmor 0.2 (affixes), Arabic-Stopwords 0.4.3, all by Taha Zerrouki and
+contributors (GPL); pickledb 1.6 (BSD), aiofiles (Apache-2.0), codernitydb3 0.6.0 (Apache-2.0) and six (MIT).
+PyArabic is the complete package. Mishkal itself is no longer bundled: Rawi replaced it as the diacritizer.
+From naftawayh, two Python 2 helper scripts that nothing imports (create_verbstamp.py, ar_ctype.py) were left out.

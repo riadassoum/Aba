@@ -6,8 +6,8 @@ abaAcademy.arabic_lab.analyzer
 المحلّل الصرفي للكلمات — every possible reading of an Arabic word (its
 vowelled form, root, lemma, type, prefixes and suffixes, tense, person,
 number and gender) and the lemmas of a whole text, from Qalsadi by Taha
-Zerrouki (GPL, https://github.com/linuxscout/qalsadi), the analyser that
-Mishkal itself uses. It runs on Mishkal's worker thread because the
+Zerrouki (GPL, https://github.com/linuxscout/qalsadi), the analyser of
+his Mishkal project. It runs on a single worker thread because the
 dictionaries are SQLite connections tied to the thread that opened them.
 """
 
