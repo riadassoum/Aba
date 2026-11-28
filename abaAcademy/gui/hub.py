@@ -360,6 +360,22 @@ class HubDialog(AccessibleFrame):
         from .tools_v4b_view import PasswordsDialog
         self.show_child(PasswordsDialog(self, self.academy, self.speech))
 
+    def _open_triangles(self, evt):
+        from .tools_v4c_view import TrianglesSequencesDialog
+        self.show_child(TrianglesSequencesDialog(self, self.academy, self.speech))
+
+    def _open_moon(self, evt):
+        from .tools_v4c_view import MoonDialog
+        self.show_child(MoonDialog(self, self.academy, self.speech))
+
+    def _open_bits_json(self, evt):
+        from .tools_v4c_view import BitsJsonDialog
+        self.show_child(BitsJsonDialog(self, self.academy, self.speech))
+
+    def _open_world_clock(self, evt):
+        from .tools_v4c_view import WorldClockDialog
+        self.show_child(WorldClockDialog(self, self.academy, self.speech))
+
     def _open_chess(self, evt):
         from .chess_view import ChessDialog
         self.show_child(ChessDialog(self, self.academy, self.speech))

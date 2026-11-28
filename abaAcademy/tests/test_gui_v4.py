@@ -450,6 +450,27 @@ class TestV4Screens(unittest.TestCase):
             self.assertEqual(len(d.out.GetValue()), 16)
         finally:
             d.Destroy(); pump()
+        from abaAcademy.gui import tools_v4c_view as tc
+        d, sp = self._open(tc.TrianglesSequencesDialog)
+        try:
+            d.values.SetValue("3, 4, 5"); d._run()
+            self.assertIn("90°", d.out.GetValue())
+        finally:
+            d.Destroy(); pump()
+        for cls in (tc.MoonDialog, tc.WorldClockDialog):
+            d, sp = self._open(cls)
+            try:
+                self.assertGreater(d.list.GetCount(), 3)
+            finally:
+                d.Destroy(); pump()
+        d, sp = self._open(tc.BitsJsonDialog)
+        try:
+            d.a.SetValue("12"); d.b.SetValue("10"); d._bits()
+            self.assertIn("0000 1000", d.list.GetString(2) + d.list.GetString(3))
+            d.json.SetValue('{"a":[1,2]}'); d._paths()
+            self.assertEqual(d.list.GetCount(), 4)
+        finally:
+            d.Destroy(); pump()
         d, sp = self._open(tv.AnalyzerDialog)
         try:
             d.word.SetValue("المدرسة"); d._analyse()

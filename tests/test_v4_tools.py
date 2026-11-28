@@ -245,3 +245,48 @@ def test_huffman():
     from abaAcademy.tools import ciphers
     out = ciphers.huffman("abracadabra")
     assert "23 بت بدل 88" in out and "a: 0" in out
+
+
+def test_triangles_sequences():
+    from abaAcademy.math_engine import triangles_sequences as ts
+    r = ts.solve_triangle(0, [3, 4, 5])
+    assert "= 90°" in r[2] and "المساحة بقانون هيرون = 6" in r[3]
+    assert sum(1 for x in ts.solve_triangle(4, [6, 8, 40]) if x.startswith("الحلّ")) == 2
+    assert "ج = 5" in ts.solve_triangle(1, [3, 4, 90])[0]
+    with pytest.raises(ValueError):
+        ts.solve_triangle(0, [1, 2, 5])
+    assert "الحدّ رقم 10 = 29" in ts.describe_sequence([2, 5, 8], 10)[1]
+    assert "= 2" in ts.describe_sequence([1, 0.5, 0.25])[3]
+    assert "تربيعية" in ts.describe_sequence([1, 4, 9, 16])[0]
+
+
+def test_moon():
+    from datetime import datetime, timezone
+    from abaAcademy.science import moon
+    nm = moon.previous_new_moon(datetime(2024, 4, 10, tzinfo=timezone.utc))
+    assert abs((nm - datetime(2024, 4, 8, 18, 21, tzinfo=timezone.utc)).total_seconds()) < 300
+    full = [t for n, t in moon.next_phases(datetime(2024, 9, 15, tzinfo=timezone.utc), 4) if n == "البدر"][0]
+    assert abs((full - datetime(2024, 9, 18, 2, 34, tzinfo=timezone.utc)).total_seconds()) < 300
+    age, illum, name = moon.state(datetime(2024, 9, 18, 2, 34, tzinfo=timezone.utc))
+    assert name == "بدر" and illum > 0.99
+
+
+def test_bits_json():
+    from abaAcademy.codelab import data_tools as d
+    assert d.bit_op(2, "12", "10")[-1].startswith("الناتج: 0000 0110")
+    assert "-5 بإشارة" in d.bit_op(6, "5", "")[-1]
+    assert "0xFF" in d.bit_op(3, "0", "")[-1]
+    assert "فاصلة زائدة" in d.check('{"a": [1, 2,]}')[1]
+    assert d.minify('{ "a" : 1 }') == '{"a":1}'
+    assert 'users[0].name: نصّ "سارة"' in d.paths('{"users":[{"name":"سارة"}]}')
+
+
+def test_world_clock():
+    from datetime import datetime, timezone
+    from abaAcademy.tools import world_clock as w
+    if not w.available():
+        pytest.skip("no tz database")
+    i = w.NAMES.index("بيروت")
+    out = w.convert("18:30", i, [w.NAMES.index("لندن")], datetime(2026, 1, 15, 12, tzinfo=timezone.utc))
+    assert out[1] == "لندن: 16:30"
+    assert len(w.now_all()) == len(w.CITIES)
