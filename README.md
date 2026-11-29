@@ -15,6 +15,7 @@ python run_app.py --import-nvda      # نقل بياناتك من إضافة NVD
 python run_app.py --profiles         # عرض ملفّات المتعلّمين
 python run_app.py --profile سارة --stats
 python run_app.py --weekly week.html # التقرير الأسبوعي
+python run_app.py --check-engines   # تحقّق من عمل المحرّكات المضمّنة بعد البناء
 ```
 
 ## الجديد في 4.0

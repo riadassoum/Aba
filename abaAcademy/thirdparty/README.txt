@@ -31,3 +31,10 @@ tashaphyne 0.3.6 (stemmer), alyahmor 0.2 (affixes), Arabic-Stopwords 0.4.3, all 
 contributors (GPL); pickledb 1.6 (BSD), aiofiles (Apache-2.0), codernitydb3 0.6.0 (Apache-2.0) and six (MIT).
 PyArabic is the complete package. Mishkal itself is no longer bundled: Rawi replaced it as the diacritizer.
 From naftawayh, two Python 2 helper scripts that nothing imports (create_verbstamp.py, ar_ctype.py) were left out.
+
+Two mechanical changes were made to the bundled libraries, neither of which changes what they do:
+- Backslashes in a few ordinary (non-raw) string literals of pyarabic, maskouk, naftawayh and tashaphyne were
+  doubled (for example "\\w" for "\w" in regular expressions), giving the same strings without the invalid-escape
+  warnings newer Python versions print, and that will become errors later.
+- arramooz and qalsadi looked for their dictionaries under sys.prefix when running inside a frozen (py2exe or
+  PyInstaller) program; the academy keeps those files next to the code in every build, so that branch is disabled.

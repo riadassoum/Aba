@@ -103,7 +103,7 @@ class ArabicLightStemmer:
         self.segment_list = []
         #token pattern
         # letters and harakat
-        self.token_pat = re.compile(u"[^\w\u064b-\u0652']+", re.UNICODE)
+        self.token_pat = re.compile(u"[^\\w\u064b-\u0652']+", re.UNICODE)
         self.prefixes_tree = self._create_prefix_tree(self.prefix_list)
         self.suffixes_tree = self._create_suffix_tree(self.suffix_list)
     ######################################################################

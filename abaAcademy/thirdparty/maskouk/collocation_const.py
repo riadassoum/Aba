@@ -1,7 +1,7 @@
 ﻿# -*- coding=utf-8 -*-
 import re
 import pyarabic.araby as araby
-token_pat=re.compile(u"([\w%s]+)"%u"".join(araby.HARAKAT),re.UNICODE);
+token_pat=re.compile(u"([\\w%s]+)"%u"".join(araby.HARAKAT),re.UNICODE);
 
 tab_noun_context=(
 u"في",

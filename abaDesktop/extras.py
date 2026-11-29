@@ -40,6 +40,7 @@ import datetime
 import json
 import os
 import shutil
+import sys
 import threading
 import time
 
@@ -303,7 +304,11 @@ def run_cli(argv):
     ap.add_argument("--profiles", action="store_true", help="اعرض ملفّات المتعلّمين")
     ap.add_argument("--profile", metavar="NAME", help="نفّذ الأمر لمتعلّم معيّن بالاسم")
     ap.add_argument("--weekly", metavar="PATH", help="صدّر التقرير الأسبوعي HTML")
+    ap.add_argument("--check-engines", action="store_true",
+                    help="تحقّق من أن المحرّكات المضمّنة تعمل (التشكيل والصرف والشطرنج والرياضيات...)")
     args = ap.parse_args(argv)
+    if args.check_engines:
+        return check_engines()
 
     from . import logging_setup
     from . import profiles as _profiles
@@ -353,3 +358,85 @@ def run_cli(argv):
         return 0
     ap.print_help()
     return 0
+
+
+def check_engines() -> int:
+    """Try every bundled engine once and report which work. Useful after a
+    build: python run_app.py --check-engines, or ArabBlindAcademy.exe
+    --check-engines (the windowed build writes engines-check.txt next to the
+    program, since it has no console)."""
+    checks = []
+
+    def run(name, fn):
+        try:
+            checks.append(f"OK    {name}: {fn()}")
+        except Exception as exc:
+            checks.append(f"FAIL  {name}: {type(exc).__name__}: {exc}")
+
+    def rawi():
+        from abaAcademy.arabic_lab import rawi as r
+        if not r.available():
+            raise RuntimeError("rawi_host or model missing")
+        out = r.diacritize("العلم نور")
+        r.shutdown()
+        return out
+
+    def barq():
+        from abaAcademy.arabic_lab import barq as b
+        if not b.available():
+            raise RuntimeError("barq library or model missing")
+        return b.diacritize("العلم نور")
+
+    def qalsadi():
+        from abaAcademy.arabic_lab import analyzer
+        return analyzer.analyse("المدرسة")[0].root
+
+    def collocations():
+        from abaAcademy.arabic_lab import collocations as c
+        return f"{c.count()} collocations"
+
+    def qutrub():
+        from abaAcademy.arabic_lab import qutrub as q
+        if not q.available():
+            raise RuntimeError("libqutrub not importable")
+        return "available"
+
+    def chess():
+        from abaAcademy import chess_game
+        mv = chess_game.ChessGame().engine_move()
+        return mv.uci if mv else "no move"
+
+    def sympy():
+        from abaAcademy import math_lab
+        if not math_lab.AVAILABLE:
+            raise RuntimeError("sympy not bundled")
+        return math_lab.solve("س^2 = 4")[0]
+
+    def tz():
+        from abaAcademy.tools import world_clock as w
+        if not w.available():
+            raise RuntimeError("tzdata not bundled")
+        return w.now_all()[0]
+
+    def pron():
+        from abaAcademy import english_pron as e
+        return e.lookup("light").ipa()
+
+    for name, fn in (("Rawi diacritizer", rawi), ("Barq diacritizer", barq), ("Qalsadi analyser", qalsadi),
+                     ("Maskouk collocations", collocations), ("Qutrub conjugator", qutrub), ("sunfish chess", chess),
+                     ("SymPy math lab", sympy), ("time zones", tz), ("CMU pronunciation", pron)):
+        run(name, fn)
+    text = "\n".join(checks)
+    failed = sum(1 for c in checks if c.startswith("FAIL"))
+    text += f"\n{len(checks) - failed} of {len(checks)} engines work.\n"
+    try:
+        print(text)
+    except Exception:
+        pass
+    if getattr(sys, "frozen", False):
+        try:
+            with open(os.path.join(os.path.dirname(sys.executable), "engines-check.txt"), "w", encoding="utf-8") as f:
+                f.write(text)
+        except OSError:
+            pass
+    return 1 if failed else 0

@@ -125,23 +125,23 @@ verbPattern[20] = re.compile(u"^%s[%s%s%s%s%s%s%s%s%s%s%s%s%s]"%( araby.YEH, ara
 #يمكن حلها بضبط عدد النجوم إلى ثلاثة
 #the word is like inf3l pattern
 #print starword.encode('utf8');
-verbPattern[30] = re.compile(u"[%s%s%s%s%s]\*%s\*\*"%(araby.ALEF, araby.YEH, araby.NOON , araby.TEH ,araby.ALEF_HAMZA_ABOVE, araby.TEH ), re.UNICODE)
+verbPattern[30] = re.compile(u"[%s%s%s%s%s]\\*%s\\*\\*"%(araby.ALEF, araby.YEH, araby.NOON , araby.TEH ,araby.ALEF_HAMZA_ABOVE, araby.TEH ), re.UNICODE)
 # the word is like ift3l pattern
-verbPattern[40] = re.compile(u"[%s%s%s%s%s]%s\*\*\*"%(araby.ALEF, araby.YEH, araby.NOON , araby.TEH ,araby.ALEF_HAMZA_ABOVE, araby.NOON ), re.UNICODE)
+verbPattern[40] = re.compile(u"[%s%s%s%s%s]%s\\*\\*\\*"%(araby.ALEF, araby.YEH, araby.NOON , araby.TEH ,araby.ALEF_HAMZA_ABOVE, araby.NOON ), re.UNICODE)
 # the word is like isf3l pattern
 verbPattern[50] = re.compile(u"[%s%s%s%s%s]%s%s([^%s%s%s]{2})([^%s%s%s%s])"%(araby.ALEF, araby.YEH, araby.NOON , araby.TEH ,araby.ALEF_HAMZA_ABOVE, araby.SEEN , araby.TEH ,araby.ALEF, araby.YEH, araby.WAW ,araby.ALEF,araby.HEH,araby.KAF, araby.NOON ),re.UNICODE)
 # the word contains y|t|A)st*
 # يست، أست، نست، تست
-verbPattern[60] = re.compile(u"(%s|%s|%s|%s)%s%s\*"%(araby.ALEF_HAMZA_ABOVE, araby.YEH, araby.TEH , araby.NOON , araby.SEEN , araby.TEH ), re.UNICODE) 
+verbPattern[60] = re.compile(u"(%s|%s|%s|%s)%s%s\\*"%(araby.ALEF_HAMZA_ABOVE, araby.YEH, araby.TEH , araby.NOON , araby.SEEN , araby.TEH ), re.UNICODE) 
 # the word contains ist***
 # استفعل
-verbPattern[70]= re.compile(u"%s%s%s\*\*\*"%(araby.ALEF, araby.SEEN , araby.TEH ), re.UNICODE) 
+verbPattern[70]= re.compile(u"%s%s%s\\*\\*\\*"%(araby.ALEF, araby.SEEN , araby.TEH ), re.UNICODE) 
 
 # the word contains ***t when **+t+* t is  araby.TEH 
 # if  araby.TEH  is followed by  araby.MEEM , araby.ALEF,  araby.NOON 
 # تم، تما، تن، تا، تني
 # حالة تنا غير مدرجة
-verbPattern[80] = re.compile(u"\*\*\*%s(%s|%s|%s[^%s])"%( araby.TEH , araby.MEEM ,araby.ALEF, araby.NOON ,araby.ALEF), re.UNICODE) 
+verbPattern[80] = re.compile(u"\\*\\*\\*%s(%s|%s|%s[^%s])"%( araby.TEH , araby.MEEM ,araby.ALEF, araby.NOON ,araby.ALEF), re.UNICODE) 
 #To reDo
 ### case of ***w  w is  araby.WAW , this case is a verb,
 ### the case of ***w* is a noun
@@ -154,20 +154,20 @@ verbPattern[80] = re.compile(u"\*\*\*%s(%s|%s|%s[^%s])"%( araby.TEH , araby.MEEM
 ##          return -100;
 
 # case of future verb with  araby.WAW   araby.NOON ,
-verbPattern[110] = re.compile(u"^([^\*%s])*[%s%s](.)*\*\*\*%s%s"%( araby.MEEM , araby.YEH, araby.TEH , araby.WAW , araby.NOON ), re.UNICODE)
+verbPattern[110] = re.compile(u"^([^\\*%s])*[%s%s](.)*\\*\\*\\*%s%s"%( araby.MEEM , araby.YEH, araby.TEH , araby.WAW , araby.NOON ), re.UNICODE)
 # case of future verb with araby.ALEF  araby.NOON ,
-verbPattern[115] = re.compile(u"^([^\*%s])*[%s%s](.)*\*\*\*%s%s"%( araby.MEEM , araby.YEH, araby.TEH ,araby.ALEF, araby.NOON ), re.UNICODE)
+verbPattern[115] = re.compile(u"^([^\\*%s])*[%s%s](.)*\\*\\*\\*%s%s"%( araby.MEEM , araby.YEH, araby.TEH ,araby.ALEF, araby.NOON ), re.UNICODE)
 
 # case of yt,tt,nt and 3 stars is a verb like yt*** or yt*a**
 # at is an ambiguous case with hamza of interogation.
-verbPattern[120] = re.compile(u"^([^\*])*[%s%s%s]%s(\*\*\*|\*%s\*\*)"%( araby.YEH, araby.TEH , araby.NOON ,  araby.TEH ,araby.ALEF), re.UNICODE)
+verbPattern[120] = re.compile(u"^([^\\*])*[%s%s%s]%s(\\*\\*\\*|\\*%s\\*\\*)"%( araby.YEH, araby.TEH , araby.NOON ,  araby.TEH ,araby.ALEF), re.UNICODE)
 # case of yn,tn,nn and 3 stars is a verb like yn*** or yn*a* or ynt**
 
-verbPattern[130] =re.compile(u"^([^\*])*[%s%s%s]%s(\*\*\*|\*%s\*|%s\*\*)"%( araby.YEH, araby.TEH , araby.NOON , araby.NOON ,araby.ALEF, araby.TEH ), re.UNICODE)
+verbPattern[130] =re.compile(u"^([^\\*])*[%s%s%s]%s(\\*\\*\\*|\\*%s\\*|%s\\*\\*)"%( araby.YEH, araby.TEH , araby.NOON , araby.NOON ,araby.ALEF, araby.TEH ), re.UNICODE)
 
 # case of y***, y
 # exception ; case of y**w*
-verbPattern[140]= re.compile(u"^([^\*])*%s(\*\*\*|\*%s\*\*)"%( araby.YEH,araby.ALEF), re.UNICODE)
+verbPattern[140]= re.compile(u"^([^\\*])*%s(\\*\\*\\*|\\*%s\\*\\*)"%( araby.YEH,araby.ALEF), re.UNICODE)
 # To do
 # لا تعمل مع كلمة البرنامج
 ##    # the word contains a****  a is araby.ALEF is a verb
@@ -176,7 +176,7 @@ verbPattern[140]= re.compile(u"^([^\*])*%s(\*\*\*|\*%s\*\*)"%( araby.YEH,araby.A
 ##          return -150;
 
 # the word has suffix TM ( araby.TEH   araby.MEEM )  and two original letters at list, is a verb
-verbPattern[170] = re.compile(u"%s%s([^\*])*$"%( araby.TEH , araby.MEEM ), re.UNICODE) 
+verbPattern[170] = re.compile(u"%s%s([^\\*])*$"%( araby.TEH , araby.MEEM ), re.UNICODE) 
 
 # the word ends with an added  araby.TEH 
 verbPattern[180] = re.compile(u"-%s$"%( araby.TEH ),re.UNICODE)
@@ -232,44 +232,44 @@ nounPattern[1121]=re.compile(u"^[%s|%s]?%s%s(.){3,8}"%(araby.FEH, araby.WAW ,ara
 
 # case of  araby.MEEM  has three original letters in folloing
 # print starword.encode('utf8');
-nounPattern[1140]=re.compile(u"^([^\*])*%s"%( araby.MEEM ),re.UNICODE) 
+nounPattern[1140]=re.compile(u"^([^\\*])*%s"%( araby.MEEM ),re.UNICODE) 
 
 # case of  araby.MEEM  folowed by t,  araby.NOON , st, has two original letters in folloing
-nounPattern[1145]=re.compile(u"^([^\*])*%s(%s|%s|%s%s)"%( araby.MEEM , araby.TEH , araby.NOON , araby.SEEN , araby.TEH ),re.UNICODE)
+nounPattern[1145]=re.compile(u"^([^\\*])*%s(%s|%s|%s%s)"%( araby.MEEM , araby.TEH , araby.NOON , araby.SEEN , araby.TEH ),re.UNICODE)
 
 # the word is finished by araby.ALEF  araby.TEH 
 # and the  original letters are more than two,
-nounPattern[1150]=re.compile(u"%s%s([^\*])*$"%(araby.ALEF, araby.TEH ),re.UNICODE) 
+nounPattern[1150]=re.compile(u"%s%s([^\\*])*$"%(araby.ALEF, araby.TEH ),re.UNICODE) 
 
 # the word contains **Y* when y is  araby.YEH
-nounPattern[1160]=re.compile(u"\*\*%s\*"%( araby.YEH),re.UNICODE) 
+nounPattern[1160]=re.compile(u"\\*\\*%s\\*"%( araby.YEH),re.UNICODE) 
 
 # the word contains al*Y* when araby.ALEF-araby.LAM+*+ araby.YEH+*is  araby.YEH
-nounPattern[1170]=re.compile(u"%s%s\*%s\*"%(araby.ALEF,araby.LAM, araby.YEH),re.UNICODE) 
+nounPattern[1170]=re.compile(u"%s%s\\*%s\\*"%(araby.ALEF,araby.LAM, araby.YEH),re.UNICODE) 
 
 # the word contains al*w* when araby.ALEF-araby.LAM+*+ araby.WAW +*  w is  araby.WAW 
-nounPattern[1180]=re.compile(u"%s%s\*%s\*"%(araby.ALEF,araby.LAM, araby.WAW ),re.UNICODE) 
+nounPattern[1180]=re.compile(u"%s%s\\*%s\\*"%(araby.ALEF,araby.LAM, araby.WAW ),re.UNICODE) 
 
 # the word contains ***w* when ***+ araby.WAW +* w is  araby.WAW 
-nounPattern[1190]=re.compile(u"[^%s]\*\*%s\*"%(u"تاينلفأو", araby.WAW ),re.UNICODE) 
+nounPattern[1190]=re.compile(u"[^%s]\\*\\*%s\\*"%(u"تاينلفأو", araby.WAW ),re.UNICODE) 
 
 # the word contains **a* when **+a+* a is araby.ALEF
-nounPattern[1200]=re.compile(u"\*[\*%s]%s\*"%(u"وي",araby.ALEF),re.UNICODE) 
+nounPattern[1200]=re.compile(u"\\*[\\*%s]%s\\*"%(u"وي",araby.ALEF),re.UNICODE) 
 
 # the word contains t**y* when **+t+* a is araby.ALEF
-nounPattern[1210]=re.compile(u"%s\*\*%s\*"%( araby.TEH , araby.YEH),re.UNICODE) 
+nounPattern[1210]=re.compile(u"%s\\*\\*%s\\*"%( araby.TEH , araby.YEH),re.UNICODE) 
 
 # case of word ends  with araby.ALEF  araby.NOON , nounPattern[]=it hasnt  araby.YEH or  araby.TEH  on prefix
-nounPattern[1220]=re.compile(u"^([^\*%s%s])*\*"%( araby.YEH, araby.TEH ),re.UNICODE) 
-nounPattern[1221]=re.compile(u"%s%s([^\*%s%s])*$"%(araby.ALEF, araby.NOON ,araby.ALEF, araby.YEH),re.UNICODE)
+nounPattern[1220]=re.compile(u"^([^\\*%s%s])*\\*"%( araby.YEH, araby.TEH ),re.UNICODE) 
+nounPattern[1221]=re.compile(u"%s%s([^\\*%s%s])*$"%(araby.ALEF, araby.NOON ,araby.ALEF, araby.YEH),re.UNICODE)
 
 # case of word ends  with  araby.WAW   araby.NOON , nounPattern[]=it hasnt  araby.YEH or  araby.TEH  on prefix
-nounPattern[1230]=re.compile(u"^([^\*%s%s%s%s])*\*"%( araby.YEH, araby.TEH ,araby.ALEF_HAMZA_ABOVE,araby.ALEF),re.UNICODE) 
-nounPattern[1231]=re.compile(u"%s%s([^\*%s%s])*$"%( araby.WAW , araby.NOON ,araby.ALEF, araby.YEH),re.UNICODE) 
+nounPattern[1230]=re.compile(u"^([^\\*%s%s%s%s])*\\*"%( araby.YEH, araby.TEH ,araby.ALEF_HAMZA_ABOVE,araby.ALEF),re.UNICODE) 
+nounPattern[1231]=re.compile(u"%s%s([^\\*%s%s])*$"%( araby.WAW , araby.NOON ,araby.ALEF, araby.YEH),re.UNICODE) 
 
 # case of word ends  with  araby.YEH  araby.NOON , nounPattern[]=it hasnt  araby.YEH or  araby.TEH  on prefix
-nounPattern[1232]=re.compile(u"^([^\*%s%s%s%s])*\*"%( araby.YEH, araby.TEH ,araby.ALEF_HAMZA_ABOVE,araby.ALEF),re.UNICODE)
-nounPattern[1233]=re.compile(u"%s%s([^\*%s%s])*$"%( araby.YEH, araby.NOON ,araby.ALEF, araby.YEH),re.UNICODE) 
+nounPattern[1232]=re.compile(u"^([^\\*%s%s%s%s])*\\*"%( araby.YEH, araby.TEH ,araby.ALEF_HAMZA_ABOVE,araby.ALEF),re.UNICODE)
+nounPattern[1233]=re.compile(u"%s%s([^\\*%s%s])*$"%( araby.YEH, araby.NOON ,araby.ALEF, araby.YEH),re.UNICODE) 
 
 # the word is finished by  araby.WAW - araby.NOON , araby.ALEF- araby.NOON ,  araby.YEH- araby.NOON , and not started by araby.ALEF_HAMZA_ABOVE or  araby.YEH or  araby.TEH  or  araby.NOON ,
 # and the stem length is more than 2 letters

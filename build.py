@@ -204,6 +204,54 @@ def _staged_academy():
     log(f"replaced {removed} source files with bytecode")
     return staging
 
+def _ensure_runtime_packages():
+    """Install the runtime packages the academy uses (SymPy for the symbolic
+    lab, orjson, the time-zone database, miniaudio) into the Python that runs
+    PyInstaller, so the build bundles them instead of quietly leaving those
+    features out."""
+    import importlib.util
+    wanted = {"sympy": "sympy>=1.13", "orjson": "orjson>=3.9", "tzdata": "tzdata>=2024.1",
+              "miniaudio": "miniaudio>=1.59"}
+    missing = [spec for mod, spec in wanted.items() if importlib.util.find_spec(mod) is None]
+    if missing:
+        log("installing runtime packages: " + ", ".join(missing))
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet"] + missing)
+
+
+def _thirdparty_stdlib_imports():
+    """The standard-library modules the bundled third-party code imports.
+
+    The libraries in abaAcademy/thirdparty (Qalsadi, Qutrub, sunfish and the
+    rest) are shipped as data and put on sys.path at runtime, because they
+    read their dictionaries from files next to their code. PyInstaller cannot
+    follow imports into data, so the parts of the standard library they need
+    are named here explicitly."""
+    import ast
+    names = set()
+    std = getattr(sys, "stdlib_module_names", set())
+    root = os.path.join(ACADEMY, "thirdparty")
+    for dirpath, _, files in os.walk(root):
+        for f in files:
+            if not f.endswith(".py"):
+                continue
+            try:
+                with open(os.path.join(dirpath, f), encoding="utf-8") as fh:
+                    tree = ast.parse(fh.read())
+            except (SyntaxError, UnicodeDecodeError, ValueError):
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    mods = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                    mods = [node.module]
+                else:
+                    continue
+                for m in mods:
+                    if m.split(".")[0] in std and not m.startswith(("tkinter", "idlelib", "test")):
+                        names.add(m)
+    return sorted(names)
+
+
 def build(onefile=False):
     try:
         import PyInstaller  # noqa: F401
@@ -211,6 +259,7 @@ def build(onefile=False):
         log("PyInstaller is required to build the distributable.")
         log("Install it with:  pip install pyinstaller")
         return 1
+    _ensure_runtime_packages()
 
     cmd = [
         sys.executable, "-m", "PyInstaller",
@@ -224,7 +273,13 @@ def build(onefile=False):
         # the academy is imported dynamically from the bundled data folder
         "--hidden-import=wx",
         "--collect-submodules=abaDesktop",
+        # optional packages imported lazily by the academy
+        "--collect-submodules=sympy",
+        "--hidden-import=orjson",
+        "--hidden-import=miniaudio",
+        "--collect-data=tzdata",
     ]
+    cmd += [f"--hidden-import={m}" for m in _thirdparty_stdlib_imports()]
     cmd += _data_args()
     cmd.append("--onefile" if onefile else "--onedir")
     cmd.append(ENTRY)

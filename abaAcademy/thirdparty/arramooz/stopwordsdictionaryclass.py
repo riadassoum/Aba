@@ -68,7 +68,7 @@ class StopWordsDictionary:
             #~self.attrib_num_index[val] = k
         self.table_name = table_name
         # get the database path
-        if hasattr(sys, 'frozen'): # only when running in py2exe this exists
+        if False:  # the academy ships these files as data next to the code, frozen or not
             base  =  sys.prefix
         else: # otherwise this is a regular python script
             base  =  os.path.dirname(os.path.realpath(__file__))
