@@ -21,12 +21,12 @@ from typing import Optional
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(HERE, "thirdparty", "barq")
-MODEL = os.path.join(DIR, "tashkeel_engine.tash")
+MODEL = os.path.join(DIR, "barq.tash")
 
 
 def lib_path() -> str:
     if os.name == "nt":
-        return os.path.join(DIR, "tashkeel_engine.dll")
+        return os.path.join(DIR, "barq.dll")
     return os.environ.get("BARQ_LIB", os.path.join(DIR, "libtashkeel.so"))
 
 
